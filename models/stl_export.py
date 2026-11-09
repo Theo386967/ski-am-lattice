@@ -1,4 +1,4 @@
-"""Export STL (ASCII) du noyau : contour de ski (cotes) extrude a l'epaisseur hc, avec cambre optionnel."""
+"""Export STL (ASCII) du noyau : contour de ski (cotes, bouts arrondis) extrude a l'epaisseur hc, cambre et spatules relevees."""
 import numpy as np
 
 
@@ -8,14 +8,34 @@ def outline_width(x, L, w_tip=100.0, w_waist=70.0, w_tail=90.0):
             + (w_tail - w_waist) * np.clip((s - 0.5) * 2, 0, 1) ** 2)
 
 
-def build_mesh(L, hc, w_tip, w_waist, w_tail, nx=120, ny=12, camber=0.0):
-    """Maillage ferme (triangles N,3,3). camber = fleche centrale (mm, parabole)."""
+def rounded_half_width(x, L, w_tip=100.0, w_waist=70.0, w_tail=90.0, double=False):
+    """Demi-largeur avec bouts arrondis (quart d'ellipse). Double spatule : spatule et talon arrondis ;
+    spatule simple : bout avant arrondi, talon presque droit. Purement esthetique."""
+    h = outline_width(x, L, w_tip, w_waist, w_tail) / 2
+    rt = 0.06 * L
+    rb = rt if double else 0.015 * L
+    ft = np.where(x < rt, np.sqrt(np.clip(1 - ((rt - x) / rt) ** 2, 0, 1)), 1.0)
+    fb = np.where(L - x < rb, np.sqrt(np.clip(1 - ((rb - (L - x)) / rb) ** 2, 0, 1)), 1.0)
+    return h * np.maximum(np.minimum(ft, fb), 0.03)
+
+
+def tip_kick(x, L, height=30.0, double=False):
+    """Relevage de la spatule (et du talon si double spatule), en mm. Esthetique : n'affecte pas les calculs."""
+    rt = 0.10 * L
+    k = np.where(x < rt, height * ((rt - x) / rt) ** 2, 0.0)
+    if double:
+        k = k + np.where(L - x < rt, height * ((rt - (L - x)) / rt) ** 2, 0.0)
+    return k
+
+
+def build_mesh(L, hc, w_tip, w_waist, w_tail, nx=120, ny=12, camber=0.0, double=False):
+    """Maillage ferme (triangles N,3,3). camber = fleche centrale (mm, parabole). Bouts arrondis et spatules relevees."""
     x = np.linspace(0, L, nx)
-    half = outline_width(x, L, w_tip, w_waist, w_tail) / 2
+    half = rounded_half_width(x, L, w_tip, w_waist, w_tail, double)
     v = np.linspace(-1, 1, ny)
     X = np.repeat(x[:, None], ny, 1)
     Y = half[:, None] * v[None, :]
-    Zb = np.repeat((camber * (1 - (2 * x / L - 1) ** 2))[:, None], ny, 1)
+    Zb = np.repeat((camber * (1 - (2 * x / L - 1) ** 2) + tip_kick(x, L, double=double))[:, None], ny, 1)
     top = np.stack([X, Y, Zb + hc], -1); bot = np.stack([X, Y, Zb], -1)
     tris = []
 

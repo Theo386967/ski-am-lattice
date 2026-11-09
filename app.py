@@ -1,4 +1,3 @@
-import io
 import numpy as np, pandas as pd, streamlit as st
 import plotly.graph_objects as go
 from models.beam import bending
@@ -6,6 +5,7 @@ from models.torsion import torsion, shear_modulus
 from models.optimize import optimize
 from models.calibration import calibrate_db
 from models.stl_export import build_mesh, to_stl_ascii, mesh_volume
+from models.viz import flexion_profile, flexion_3d, top_view, curve_figures
 
 st.set_page_config(page_title="Ski AM - lattice", layout="wide")
 mat = pd.read_csv("data/materials.csv")
@@ -24,6 +24,9 @@ with st.sidebar:
     skin = st.selectbox("Peau", ["Epoxy/verre 0-90", "Epoxy/carbone 0-90"])
     core = st.selectbox("Materiau du noyau", mat[mat.famille == "polymere"].materiau)
     gfac = st.slider("Facteur G (plis +-45 : >1)", 1.0, 4.0, 1.0)
+    shape = st.radio("Forme des spatules (esthetique)", ["Spatule simple", "Double spatule (twin tip)"],
+                     help="Ne change pas les calculs de flexion, torsion ou masse : seulement l'aspect du ski.")
+    double = shape.startswith("Double")
     nz = st.slider("Nombre de zones", 2, 6, 3)
     zones_ui = []
     for i in range(nz):
@@ -41,17 +44,53 @@ zones = [(LT.loc[t, "C_ashby"], LT.loc[t, "n_ashby"], r) for t, r in zones_ui]
 res = bending(zones, L, b, hc, tf, Ef, rf, Es, rs, F)
 tor = torsion(L, b, hc, tf, Gf, torque)
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["Simulation", "Optimisation", "Calibrage", "Modele 3D / STL", "Bases de donnees"])
+tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs(["Guide des donnees", "Simulation", "Optimisation", "Calibrage", "Modele 3D / STL", "Bases de donnees"])
+
+with tab0:
+    st.subheader("A quoi servent les donnees saisies ?")
+    st.markdown("""
+**Idee generale** : on remplace le noyau (bois ou mousse) d'un ski par une structure lattice imprimee en 3D. On decoupe le ski en **zones** (spatule, patin, talon...). Chaque zone recoit un type de lattice et une densite. L'appli calcule ensuite comment le ski plie, ce qu'il pese et comment il se tord.
+
+**Parametres d'action (PA) : ce que vous choisissez (barre laterale)**
+
+| Donnee | Signification | Effet |
+|---|---|---|
+| Longueur, largeur | Dimensions du ski (mm) | Plus long = plus souple et plus lourd |
+| Epaisseur du noyau | Hauteur de lattice entre les deux peaux (mm) | Rigidite en flexion en h au cube : un noyau 2 fois plus epais est environ 8 fois plus rigide |
+| Epaisseur de peau | Epaisseur des couches composites dessus et dessous (mm) | Les peaux portent l'essentiel de la flexion et de la torsion |
+| Peau | Materiau des peaux (verre ou carbone) | Le carbone est plus rigide et plus cher |
+| Materiau du noyau | Polymere imprime (PA12, PA12-CF, PA12-GF) | Module d'Young Es et densite du materiau plein |
+| Facteur G | Rigidite en cisaillement des peaux | Plis a +-45 degres : G plus grand, torsion plus faible |
+| Forme des spatules | Spatule simple ou double spatule (twin tip) | Esthetique seulement : aucun effet sur les calculs |
+| Nombre de zones | Decoupage du noyau en segments (segmentation) | Plus de zones = rigidite plus finement reglable |
+| Topologie (par zone) | Type de cellule : gyroide, Schwarz-P, BCC, octet-truss... | Donne les coefficients C et n de la loi de Gibson-Ashby |
+| Densite (par zone) | Part de matiere dans le lattice (0,05 a 0,6) | Plus dense = plus rigide et plus lourd |
+| Charge F | Force au centre dans l'essai de flexion 3 points (N) | Plus de charge = plus de fleche |
+| Couple de torsion | Moment applique pour l'essai de torsion (N.mm) | Plus de couple = plus d'angle |
+
+**Parametres d'evaluation (PE) : ce que l'appli calcule** : masse (g), fleche maximale (mm), contrainte maximale dans la peau (MPa), rigidite EI (N.mm2) et angle de torsion (degres).
+
+**La loi de base** : le module du lattice vaut E = Es x C x densite^n. C et n dependent de la topologie, ce sont les valeurs que l'onglet Calibrage ajuste avec de vrais essais.
+
+**Les trois onglets d'analyse** : Optimisation cherche la masse minimale respectant vos limites de fleche, de contrainte et de torsion. Calibrage corrige C et n avec un CSV d'essais. Modele 3D / STL exporte le noyau en fichier imprimable.
+
+**Attention** : les valeurs des bases de donnees sont indicatives, et le modele est une poutre 1D pedagogique.
+""")
 
 with tab1:
+    labels = [(t, r) for t, r in zones_ui]
+    amp = st.slider("Amplification visuelle de la fleche (dessin uniquement)", 1, 30, 5)
     c = st.columns(5)
     c[0].metric("Masse (g)", f"{res['mass']:.0f}"); c[1].metric("Fleche max (mm)", f"{res['w_max']:.1f}")
     c[2].metric("Contrainte peau (MPa)", f"{res['sigma_skin']:.0f}"); c[3].metric("EI moyen (N.mm2)", f"{res['EI_mean']:.2e}")
     c[4].metric("Torsion (deg)", f"{tor['angle_deg']:.2f}")
-    st.plotly_chart(go.Figure(go.Scatter(x=res["x"], y=res["w"])).update_layout(
-        xaxis_title="x (mm)", yaxis_title="fleche (mm)"), use_container_width=True)
-    st.plotly_chart(go.Figure(go.Scatter(x=res["x"], y=res["EI"])).update_layout(
-        xaxis_title="x (mm)", yaxis_title="EI (N.mm2)"), use_container_width=True)
+    st.plotly_chart(flexion_3d(res, L, b, hc, tf, F, labels, amp=amp, double=double), use_container_width=True)
+    st.plotly_chart(flexion_profile(res, L, hc, tf, F, labels, amp=amp, double=double), use_container_width=True)
+    st.plotly_chart(top_view(L, b, labels, w_tip=100, w_tail=90, double=double), use_container_width=True)
+    f1, f2 = curve_figures(res)
+    g1, g2 = st.columns(2)
+    g1.plotly_chart(f1, use_container_width=True); g2.plotly_chart(f2, use_container_width=True)
+    st.caption("Dessin : epaisseurs exagerees x4, fleche amplifiee, bouts arrondis et spatules relevees pour la lisibilite. Les calculs utilisent les vraies valeurs. Vue 3D : tournez, zoomez, survolez les zones.")
 
 with tab2:
     st.subheader("Minimiser la masse sous contraintes")
@@ -90,7 +129,7 @@ with tab4:
     c1, c2, c3, c4 = st.columns(4)
     wt = c1.slider("Largeur spatule", 70, 140, 100); ww = c2.slider("Largeur patin", 55, 120, int(b))
     wa = c3.slider("Largeur talon", 60, 130, 90); cam = c4.slider("Cambre (mm)", 0, 20, 8)
-    tris = build_mesh(L, hc, wt, ww, wa, nx=80, ny=10, camber=cam)
+    tris = build_mesh(L, hc, wt, ww, wa, nx=80, ny=10, camber=cam, double=double)
     fig = go.Figure(go.Mesh3d(x=tris[:, :, 0].ravel(), y=tris[:, :, 1].ravel(), z=tris[:, :, 2].ravel(),
                               i=np.arange(0, len(tris) * 3, 3), j=np.arange(1, len(tris) * 3, 3),
                               k=np.arange(2, len(tris) * 3, 3), color="lightsteelblue", opacity=0.9))
