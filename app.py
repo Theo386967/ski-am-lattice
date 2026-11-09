@@ -48,6 +48,7 @@ tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs(["Guide des donnees", "Simulation",
 
 with tab0:
     st.subheader("A quoi servent les donnees saisies ?")
+    st.info("Pour comprendre pourquoi un ski est un sandwich, ouvrez la page « Comprendre le sandwich » dans le menu de gauche.")
     st.markdown("""
 **Idee generale** : on remplace le noyau (bois ou mousse) d'un ski par une structure lattice imprimee en 3D. On decoupe le ski en **zones** (spatule, patin, talon...). Chaque zone recoit un type de lattice et une densite. L'appli calcule ensuite comment le ski plie, ce qu'il pese et comment il se tord.
 
@@ -56,7 +57,7 @@ with tab0:
 | Donnee | Signification | Effet |
 |---|---|---|
 | Longueur, largeur | Dimensions du ski (mm) | Plus long = plus souple et plus lourd |
-| Epaisseur du noyau | Hauteur de lattice entre les deux peaux (mm) | Rigidite en flexion en h au cube : un noyau 2 fois plus epais est environ 8 fois plus rigide |
+| Epaisseur du noyau | Hauteur de lattice entre les deux peaux (mm) | Eloigne les peaux l'une de l'autre : la rigidite en flexion augmente a peu pres comme le carre de cette distance, pour un surpoids modeste (voir la page « Comprendre le sandwich ») |
 | Epaisseur de peau | Epaisseur des couches composites dessus et dessous (mm) | Les peaux portent l'essentiel de la flexion et de la torsion |
 | Peau | Materiau des peaux (verre ou carbone) | Le carbone est plus rigide et plus cher |
 | Materiau du noyau | Polymere imprime (PA12, PA12-CF, PA12-GF) | Module d'Young Es et densite du materiau plein |
