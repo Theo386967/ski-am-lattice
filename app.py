@@ -1,39 +1,103 @@
+import io
 import numpy as np, pandas as pd, streamlit as st
 import plotly.graph_objects as go
+from models.beam import bending
+from models.torsion import torsion, shear_modulus
+from models.optimize import optimize
+from models.calibration import calibrate_db
+from models.stl_export import build_mesh, to_stl_ascii, mesh_volume
+
 st.set_page_config(page_title="Ski AM - lattice", layout="wide")
-mat=pd.read_csv("data/materials.csv"); lat=pd.read_csv("data/lattice_db.csv")
-st.title("Faisabilite d'un noyau de ski imprime en lattice/TPMS")
+mat = pd.read_csv("data/materials.csv")
+if "lat" not in st.session_state:
+    st.session_state.lat = pd.read_csv("data/lattice_db.csv")
+lat = st.session_state.lat
+LT = lat.set_index("topologie")
+
+st.title("Faisabilite d'un noyau de ski imprime en lattice / TPMS")
+st.caption("Modele pedagogique : poutre sandwich + Gibson-Ashby E/Es = C*rho^n. A calibrer par essais.")
+
 with st.sidebar:
     st.header("Parametres d'action (PA)")
-    L=st.slider("Longueur ski (mm)",1500,1900,1700); b=st.slider("Largeur (mm)",60,110,70)
-    hc=st.slider("Epaisseur noyau (mm)",6.0,16.0,10.0); tf=st.slider("Epaisseur peau (mm)",0.5,2.0,1.0)
-    skin=st.selectbox("Peau",["Epoxy/verre 0-90","Epoxy/carbone 0-90"])
-    core=st.selectbox("Materiau noyau imprime",mat[mat.famille=="polymere"].materiau)
-    nz=st.slider("Nombre de zones",2,6,3); zones=[]
+    L = st.slider("Longueur (mm)", 1500, 1900, 1700); b = st.slider("Largeur (mm)", 60, 110, 70)
+    hc = st.slider("Epaisseur noyau (mm)", 6.0, 16.0, 10.0); tf = st.slider("Epaisseur peau (mm)", 0.5, 2.0, 1.0)
+    skin = st.selectbox("Peau", ["Epoxy/verre 0-90", "Epoxy/carbone 0-90"])
+    core = st.selectbox("Materiau du noyau", mat[mat.famille == "polymere"].materiau)
+    gfac = st.slider("Facteur G (plis +-45 : >1)", 1.0, 4.0, 1.0)
+    nz = st.slider("Nombre de zones", 2, 6, 3)
+    zones_ui = []
     for i in range(nz):
-        c1,c2=st.columns(2)
-        t=c1.selectbox(f"Z{i+1} topologie",lat.topologie,key=f"t{i}")
-        r=c2.slider(f"Z{i+1} densite relative",0.05,0.6,0.2,key=f"r{i}")
-        zones.append((t,r))
-    F=st.number_input("Charge flexion 3 points (N)",10,1000,100)
-Ef=float(mat[mat.materiau==skin].E_MPa.iloc[0]); rf=float(mat[mat.materiau==skin].densite_g_cm3.iloc[0])
-cm=mat[mat.materiau==core].iloc[0]; Es,rs=cm.E_MPa,cm.densite_g_cm3
-x=np.linspace(0,L,300); edges=np.linspace(0,L,nz+1); idx=np.clip(np.searchsorted(edges,x,side="right")-1,0,nz-1)
-Ec=np.array([Es*lat.set_index("topologie").loc[t,"C_ashby"]*r**lat.set_index("topologie").loc[t,"n_ashby"] for t,r in zones])[idx]
-rho=np.array([r for t,r in zones])[idx]
-EI=2*Ef*b*(tf**3/12+tf*((hc+tf)/2)**2)+Ec*b*hc**3/12
-M=np.where(x<L/2,F/2*x,F/2*(L-x)); k=M/EI; dx=x[1]-x[0]
-th=np.cumsum(k)*dx; w=np.cumsum(th)*dx; w-=np.linspace(0,w[-1],len(x))
-mass=(rho.mean()*rs*hc*b*L+2*rf*tf*b*L)*1e-6
-sig=(M*(hc/2+tf)/EI*Ef).max()
-c1,c2,c3=st.columns(3)
-c1.metric("Masse (g)",f"{mass:.0f}"); c2.metric("Fleche max (mm)",f"{abs(w).max():.1f}"); c3.metric("Contrainte peau (MPa)",f"{sig:.0f}")
-st.plotly_chart(go.Figure(go.Scatter(x=x,y=-w,name="fleche")).update_layout(xaxis_title="x (mm)",yaxis_title="fleche (mm)"),use_container_width=True)
-fig=go.Figure()
-for z0,col in [(0,"lightgrey"),(hc,"lightgrey")]:
-    fig.add_trace(go.Surface(x=np.array([x,x]),y=np.array([[-b/2]*len(x),[b/2]*len(x)]),z=np.array([-w+z0,-w+z0]),colorscale=[[0,col],[1,col]],showscale=False,opacity=.5))
-fig.add_trace(go.Scatter3d(x=x,y=np.zeros_like(x),z=-w+hc/2,mode="markers",marker=dict(size=3,color=rho,colorscale="Viridis",colorbar=dict(title="densite"))))
-fig.update_layout(scene=dict(aspectmode="data"),title="Modele 3D simplifie")
-st.plotly_chart(fig,use_container_width=True)
-st.subheader("Base de donnees"); st.dataframe(lat); st.dataframe(mat)
-st.caption("Modele pedagogique: poutre sandwich + Gibson-Ashby E/Es=C*rho^n. Coefficients a calibrer (essais ISO 527 / FEA).")
+        c1, c2 = st.columns(2)
+        t = c1.selectbox(f"Z{i+1} topologie", lat.topologie, key=f"t{i}")
+        r = c2.slider(f"Z{i+1} densite", 0.05, 0.6, 0.2, key=f"r{i}")
+        zones_ui.append((t, r))
+    F = st.number_input("Charge flexion 3 points (N)", 10, 1000, 100)
+    torque = st.number_input("Couple de torsion (N.mm)", 100, 100000, 1000)
+
+sk = mat[mat.materiau == skin].iloc[0]; cr = mat[mat.materiau == core].iloc[0]
+Ef, rf, Es, rs = float(sk.E_MPa), float(sk.densite_g_cm3), float(cr.E_MPa), float(cr.densite_g_cm3)
+Gf = shear_modulus(Ef, factor=gfac)
+zones = [(LT.loc[t, "C_ashby"], LT.loc[t, "n_ashby"], r) for t, r in zones_ui]
+res = bending(zones, L, b, hc, tf, Ef, rf, Es, rs, F)
+tor = torsion(L, b, hc, tf, Gf, torque)
+
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["Simulation", "Optimisation", "Calibrage", "Modele 3D / STL", "Bases de donnees"])
+
+with tab1:
+    c = st.columns(5)
+    c[0].metric("Masse (g)", f"{res['mass']:.0f}"); c[1].metric("Fleche max (mm)", f"{res['w_max']:.1f}")
+    c[2].metric("Contrainte peau (MPa)", f"{res['sigma_skin']:.0f}"); c[3].metric("EI moyen (N.mm2)", f"{res['EI_mean']:.2e}")
+    c[4].metric("Torsion (deg)", f"{tor['angle_deg']:.2f}")
+    st.plotly_chart(go.Figure(go.Scatter(x=res["x"], y=res["w"])).update_layout(
+        xaxis_title="x (mm)", yaxis_title="fleche (mm)"), use_container_width=True)
+    st.plotly_chart(go.Figure(go.Scatter(x=res["x"], y=res["EI"])).update_layout(
+        xaxis_title="x (mm)", yaxis_title="EI (N.mm2)"), use_container_width=True)
+
+with tab2:
+    st.subheader("Minimiser la masse sous contraintes")
+    c1, c2, c3 = st.columns(3)
+    wm = c1.number_input("Fleche max admissible (mm)", 1.0, 1000.0, 120.0)
+    sm = c2.number_input("Contrainte peau max (MPa)", 1.0, 2000.0, 100.0)
+    am = c3.number_input("Torsion max (deg)", 0.01, 90.0, 1.0)
+    if st.button("Lancer l'optimisation"):
+        p = dict(L=L, b=b, hc=hc, tf=tf, Ef=Ef, rf=rf, Es=Es, rs=rs, F=F, torque=torque, G_factor=gfac)
+        topos = list(zip(lat.C_ashby, lat.n_ashby))
+        with st.spinner("Optimisation (evolution differentielle)..."):
+            o = optimize(topos, p, wm, sm, am, nz=nz)
+        st.success("Solution admissible" if o["feasible"] else "Aucune solution admissible : relachez une contrainte")
+        st.dataframe(pd.DataFrame({"zone": range(1, nz + 1),
+                                   "topologie": [lat.topologie.iloc[i] for i in o["topo_idx"]],
+                                   "densite": np.round(o["rho"], 3)}))
+        r = o["result"]
+        st.write(f"Masse {r['mass']:.0f} g | fleche {r['w_max']:.1f} mm | contrainte {r['sigma_skin']:.0f} MPa | torsion {o['torsion']['angle_deg']:.2f} deg")
+
+with tab3:
+    st.subheader("Calibrer C et n avec vos essais")
+    st.write("CSV avec colonnes : topologie, densite_relative, E_MPa (au moins 2 essais par topologie). Exemple dans data/essais_exemple.csv (valeurs fictives).")
+    up = st.file_uploader("Fichier d'essais", type="csv")
+    if up is not None:
+        try:
+            new, rep = calibrate_db(lat, pd.read_csv(up), Es)
+            st.dataframe(rep)
+            if st.button("Appliquer au modele"):
+                st.session_state.lat = new; st.rerun()
+        except Exception as e:
+            st.error(str(e))
+    st.download_button("Telecharger la base courante", lat.to_csv(index=False), "lattice_db_calibree.csv")
+
+with tab4:
+    st.subheader("Noyau 3D")
+    c1, c2, c3, c4 = st.columns(4)
+    wt = c1.slider("Largeur spatule", 70, 140, 100); ww = c2.slider("Largeur patin", 55, 120, int(b))
+    wa = c3.slider("Largeur talon", 60, 130, 90); cam = c4.slider("Cambre (mm)", 0, 20, 8)
+    tris = build_mesh(L, hc, wt, ww, wa, nx=80, ny=10, camber=cam)
+    fig = go.Figure(go.Mesh3d(x=tris[:, :, 0].ravel(), y=tris[:, :, 1].ravel(), z=tris[:, :, 2].ravel(),
+                              i=np.arange(0, len(tris) * 3, 3), j=np.arange(1, len(tris) * 3, 3),
+                              k=np.arange(2, len(tris) * 3, 3), color="lightsteelblue", opacity=0.9))
+    fig.update_layout(scene=dict(aspectmode="data"))
+    st.plotly_chart(fig, use_container_width=True)
+    st.write(f"Volume enveloppe : {mesh_volume(tris)/1000:.0f} cm3. Le STL est le volume plein ; le lattice se genere ensuite dans un logiciel dedie (nTop, Fusion, Materialise) a la densite par zone calculee ici.")
+    st.download_button("Telecharger le STL", to_stl_ascii(tris), "noyau_ski.stl", mime="model/stl")
+
+with tab5:
+    st.dataframe(lat); st.dataframe(mat)
