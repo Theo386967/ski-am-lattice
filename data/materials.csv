@@ -1,0 +1,11 @@
+materiau,famille,densite_g_cm3,E_MPa,Rm_MPa,allongement_pct,source_remarque
+PA12 (SLS),polymere,1.01,1790,48,9,fournisseur SLS
+PA12-CF (SLS),polymere,1.05,5000,72,4,datasheet Additive Plus
+PA12-CF haute rigidite (SLS axe X),polymere,1.2,8300,85,3.2,datasheet RYSE 3D (anisotrope: 3400 MPa en Y)
+PA12-GF (SLS),polymere,1.3,2800,45,4,ordre de grandeur Raise3D
+Frene (noyau bois),bois,0.68,12000,100,1,valeur indicative a verifier
+Peuplier (noyau bois),bois,0.45,9000,60,1,valeur indicative a verifier
+Epoxy/verre 0-90,composite,1.9,20000,300,1.5,valeur indicative a verifier
+Epoxy/carbone 0-90,composite,1.5,50000,600,1,valeur indicative a verifier
+Ti-6Al-4V (SLM),metal,4.43,110000,950,8,valeur indicative a verifier
+AlSi10Mg (SLM),metal,2.67,70000,250,5,valeur indicative a verifier
