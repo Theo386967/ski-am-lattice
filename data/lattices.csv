@@ -1,0 +1,9 @@
+id,nom,famille,comportement,C_Ex,n_Ex,C_Ez,n_Ez,C_G,n_G,C_sz,n_sz,C_tau,n_tau,geom,k_geom,rho_min,rho_max,source,remarque
+plein,Plein (massif),massif,-,1,0,1,0,1,0,1,0,1,0,solid,1,1.0,1.0,"Matériau massif","Référence : noyau plein (bois ou polymère)"
+gyroid_feuille,Gyroïde (feuille),TPMS feuille,mixte,0.55,1.25,0.55,1.25,0.45,1.20,0.65,1.35,0.45,1.35,sheet,3.09,0.08,0.60,"Gibson & Ashby (1997) ; Al-Ketan & Abu Al-Rub (2019) ; exposant E ≈ 1,2 pour le gyroïde feuille (homogénéisation EF)","Quasi isotrope, bon compromis rigidité / cisaillement"
+diamant_feuille,Diamant (feuille),TPMS feuille,mixte,0.60,1.20,0.60,1.20,0.45,1.20,0.70,1.30,0.45,1.30,sheet,3.84,0.08,0.60,"Al-Ketan & Abu Al-Rub (2019) ; ordre de grandeur","Le plus rigide des TPMS feuille courants"
+schwarzP_feuille,Schwarz-P (feuille),TPMS feuille,mixte,0.70,1.20,0.70,1.20,0.25,1.45,0.60,1.40,0.30,1.50,sheet,2.35,0.08,0.60,"Al-Ketan & Abu Al-Rub (2019) ; ordre de grandeur","Rigide suivant les axes, faible en cisaillement"
+gyroid_squelette,Gyroïde (squelette),TPMS squelette,flexion,0.30,1.90,0.30,1.90,0.25,1.85,0.35,1.60,0.25,1.60,strut,4.5,0.10,0.50,"Maskery et al. (2018) ; ordre de grandeur","Dominé par la flexion des ligaments"
+bcc,BCC (poutres),poutres,flexion,0.25,2.10,0.25,2.10,0.35,1.55,0.25,1.70,0.25,1.55,strut,6.93,0.10,0.45,"Gibson & Ashby (1997) ; ordre de grandeur","Mou en compression, meilleur en cisaillement (diagonales tendues)"
+octet,Octet (poutres),poutres,étirement,0.11,1.10,0.11,1.10,0.30,1.10,0.30,1.10,0.25,1.10,strut,16.97,0.10,0.45,"Deshpande, Fleck & Ashby (2001) : E/Es ≈ ρ/9 pour l'octet idéal","Dominé par l'étirement, mais beaucoup de nœuds"
+nid_abeille,Nid d'abeille hexagonal (axe z),nid d'abeille,anisotrope,1.50,3.00,1.00,1.00,0.50,1.00,0.80,1.00,0.30,1.00,honeycomb,2.0,0.05,0.50,"Gibson & Ashby (1997) : E1 ≈ 2,3 (t/l)³ Es ; E3 = ρ Es ; G13 ≈ 0,5 ρ Gs","Cellules verticales : quasi nul en flexion longitudinale, excellent en cisaillement et en écrasement"

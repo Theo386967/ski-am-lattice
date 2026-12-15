@@ -1,0 +1,427 @@
+{
+  "log": [
+    {
+      "espace": "lattice seul",
+      "iteration": 0,
+      "n_plan": 2500,
+      "proposees": 287,
+      "admissibles": 203,
+      "masse_min": 1950.7353451702747,
+      "err_masse": 20.214916655522472,
+      "err_sf": 0.047526692660885606,
+      "temps": 18.5162193775177
+    },
+    {
+      "espace": "lattice seul",
+      "iteration": 1,
+      "n_plan": 2787,
+      "proposees": 285,
+      "admissibles": 256,
+      "masse_min": 1902.2294903913382,
+      "err_masse": 31.344080961489038,
+      "err_sf": 0.03505381623261157,
+      "temps": 18.170291662216187
+    },
+    {
+      "espace": "lattice seul",
+      "iteration": 2,
+      "n_plan": 3072,
+      "proposees": 108,
+      "admissibles": 61,
+      "masse_min": 1868.0081006362593,
+      "err_masse": 29.34531094875215,
+      "err_sf": 0.08317446801086828,
+      "temps": 13.354207754135132
+    },
+    {
+      "espace": "lattice seul",
+      "iteration": 3,
+      "n_plan": 3180,
+      "proposees": 257,
+      "admissibles": 58,
+      "masse_min": 1862.0269874122762,
+      "err_masse": 21.852345507082156,
+      "err_sf": 0.17980887097404372,
+      "temps": 17.16064715385437
+    },
+    {
+      "espace": "hybride",
+      "iteration": 0,
+      "n_plan": 2500,
+      "proposees": 274,
+      "admissibles": 211,
+      "masse_min": 1869.2380410679668,
+      "err_masse": 17.11647126337991,
+      "err_sf": 0.05521260603068236,
+      "temps": 17.613240480422974
+    },
+    {
+      "espace": "hybride",
+      "iteration": 1,
+      "n_plan": 2774,
+      "proposees": 295,
+      "admissibles": 207,
+      "masse_min": 1705.2275657092032,
+      "err_masse": 17.49842011332696,
+      "err_sf": 0.07201260364184026,
+      "temps": 18.031747341156006
+    },
+    {
+      "espace": "hybride",
+      "iteration": 2,
+      "n_plan": 3069,
+      "proposees": 300,
+      "admissibles": 242,
+      "masse_min": 1774.0128884505757,
+      "err_masse": 31.88769994247598,
+      "err_sf": 0.05673513206881719,
+      "temps": 18.278345346450806
+    },
+    {
+      "espace": "hybride",
+      "iteration": 3,
+      "n_plan": 3369,
+      "proposees": 164,
+      "admissibles": 127,
+      "masse_min": 1723.101057012563,
+      "err_masse": 15.784990206073736,
+      "err_sf": 0.022487025462315565,
+      "temps": 14.2599778175354
+    }
+  ],
+  "reference": {
+    "masse_g": 2077.4709178200587,
+    "sf_min": 1.0649322328782183,
+    "f1": 22.50588923281795,
+    "eta1": 0.00676199771449635,
+    "ecart_EI": 0.0
+  },
+  "bois_optimise": {
+    "design": {
+      "geom": {
+        "L": 1.75,
+        "w_tip": 0.128,
+        "w_waist": 0.085,
+        "w_tail": 0.112,
+        "tip_len": 0.22,
+        "tail_len": 0.1,
+        "setback": 0.08,
+        "hc_center": 0.012197260439984902,
+        "hc_tip": 0.0025,
+        "hc_tail": 0.003,
+        "plateau": 0.4,
+        "camber": 0.004,
+        "tip_rise": 0.045,
+        "tail_rise": 0.015
+      },
+      "layup": {
+        "face_mat": "VERRE_EPOXY",
+        "t_face": 0.0005517700387223499,
+        "t_titanal": 0.0003268889893544104,
+        "sidewall_mat": "ABS",
+        "w_sidewall": 0.0024825609607331475,
+        "t_base": 0.0013,
+        "t_edge": 0.002,
+        "w_edge": 0.0022,
+        "t_top": 0.0006
+      },
+      "zones": [
+        {
+          "name": "Spatule",
+          "x0": 0.0,
+          "x1": 0.14,
+          "topo": "plein",
+          "mat": "PAULOWNIA",
+          "rho": 1.0,
+          "cell": 0.0
+        },
+        {
+          "name": "Avant",
+          "x0": 0.14,
+          "x1": 0.38,
+          "topo": "plein",
+          "mat": "PAULOWNIA",
+          "rho": 1.0,
+          "cell": 0.0
+        },
+        {
+          "name": "Fixation",
+          "x0": 0.38,
+          "x1": 0.66,
+          "topo": "plein",
+          "mat": "PAULOWNIA",
+          "rho": 1.0,
+          "cell": 0.0
+        },
+        {
+          "name": "Arrière",
+          "x0": 0.66,
+          "x1": 0.9,
+          "topo": "plein",
+          "mat": "PAULOWNIA",
+          "rho": 1.0,
+          "cell": 0.0
+        },
+        {
+          "name": "Talon",
+          "x0": 0.9,
+          "x1": 1.0,
+          "topo": "plein",
+          "mat": "PAULOWNIA",
+          "rho": 1.0,
+          "cell": 0.0
+        }
+      ],
+      "load": {
+        "skier_mass": 80.0,
+        "n_dyn": 3.0,
+        "boot_len": 0.3,
+        "k_snow": 100000000.0,
+        "n_pont": 1.0,
+        "F_3p": 500.0,
+        "T_tors": 20.0
+      },
+      "machine": "EOS_P396",
+      "rho_fix_min": 0.45,
+      "ref_layup": {
+        "face_mat": "VERRE_EPOXY",
+        "t_face": 0.0008,
+        "t_titanal": 0.0003,
+        "sidewall_mat": "ABS",
+        "w_sidewall": 0.0035,
+        "t_base": 0.0013,
+        "t_edge": 0.002,
+        "w_edge": 0.0022,
+        "t_top": 0.0006
+      },
+      "ref_hc_center": 0.0115,
+      "ref_wood": "PEUPLIER",
+      "sf_req": 1.0
+    },
+    "masse_g": 1724.3698602154968,
+    "ecart_EI": 0.09176037433012846,
+    "sf_min": 1.0057197638336857,
+    "ratio_GJ_min": 0.8511582084725684,
+    "eta1": 0.006451056032534864,
+    "f1": 23.53086720500929
+  },
+  "lattice_seul": {
+    "design": {
+      "geom": {
+        "L": 1.75,
+        "w_tip": 0.128,
+        "w_waist": 0.085,
+        "w_tail": 0.112,
+        "tip_len": 0.22,
+        "tail_len": 0.1,
+        "setback": 0.08,
+        "hc_center": 0.013488484282699732,
+        "hc_tip": 0.0025,
+        "hc_tail": 0.003,
+        "plateau": 0.4,
+        "camber": 0.004,
+        "tip_rise": 0.045,
+        "tail_rise": 0.015
+      },
+      "layup": {
+        "face_mat": "VERRE_EPOXY",
+        "t_face": 0.0005028462266707553,
+        "t_titanal": 0.0003600256866435081,
+        "sidewall_mat": "ABS",
+        "w_sidewall": 0.002590052412473157,
+        "t_base": 0.0013,
+        "t_edge": 0.002,
+        "w_edge": 0.0022,
+        "t_top": 0.0006
+      },
+      "zones": [
+        {
+          "name": "Spatule",
+          "x0": 0.0,
+          "x1": 0.14,
+          "topo": "plein",
+          "mat": "PA12_MJF",
+          "rho": 1.0,
+          "cell": 0.0
+        },
+        {
+          "name": "Avant",
+          "x0": 0.14,
+          "x1": 0.38,
+          "topo": "bcc",
+          "mat": "PA12CF_SLS",
+          "rho": 0.12832912901279475,
+          "cell": 0.0
+        },
+        {
+          "name": "Fixation",
+          "x0": 0.38,
+          "x1": 0.66,
+          "topo": "gyroid_feuille",
+          "mat": "PA12_SLS",
+          "rho": 0.4520865018356868,
+          "cell": 0.0
+        },
+        {
+          "name": "Arrière",
+          "x0": 0.66,
+          "x1": 0.9,
+          "topo": "octet",
+          "mat": "PA12_MJF",
+          "rho": 0.1681975371691771,
+          "cell": 0.0
+        },
+        {
+          "name": "Talon",
+          "x0": 0.9,
+          "x1": 1.0,
+          "topo": "plein",
+          "mat": "PA12_SLS",
+          "rho": 1.0,
+          "cell": 0.0
+        }
+      ],
+      "load": {
+        "skier_mass": 80.0,
+        "n_dyn": 3.0,
+        "boot_len": 0.3,
+        "k_snow": 100000000.0,
+        "n_pont": 1.0,
+        "F_3p": 500.0,
+        "T_tors": 20.0
+      },
+      "machine": "EOS_P396",
+      "rho_fix_min": 0.45,
+      "ref_layup": {
+        "face_mat": "VERRE_EPOXY",
+        "t_face": 0.0008,
+        "t_titanal": 0.0003,
+        "sidewall_mat": "ABS",
+        "w_sidewall": 0.0035,
+        "t_base": 0.0013,
+        "t_edge": 0.002,
+        "w_edge": 0.0022,
+        "t_top": 0.0006
+      },
+      "ref_hc_center": 0.0115,
+      "ref_wood": "PEUPLIER",
+      "sf_req": 1.0
+    },
+    "masse_g": 1862.0269874122762,
+    "ecart_EI": 0.044603694040437764,
+    "sf_min": 1.0680919220081868,
+    "ratio_GJ_min": 0.9299757839920809,
+    "eta1": 0.005602970474522812,
+    "f1": 22.02048179402492
+  },
+  "hybride": {
+    "design": {
+      "geom": {
+        "L": 1.75,
+        "w_tip": 0.128,
+        "w_waist": 0.085,
+        "w_tail": 0.112,
+        "tip_len": 0.22,
+        "tail_len": 0.1,
+        "setback": 0.08,
+        "hc_center": 0.013491410645665914,
+        "hc_tip": 0.0025,
+        "hc_tail": 0.003,
+        "plateau": 0.4,
+        "camber": 0.004,
+        "tip_rise": 0.045,
+        "tail_rise": 0.015
+      },
+      "layup": {
+        "face_mat": "VERRE_EPOXY",
+        "t_face": 0.0005000590304736521,
+        "t_titanal": 0.0003274433452657234,
+        "sidewall_mat": "ABS",
+        "w_sidewall": 0.002456331661832094,
+        "t_base": 0.0013,
+        "t_edge": 0.002,
+        "w_edge": 0.0022,
+        "t_top": 0.0006
+      },
+      "zones": [
+        {
+          "name": "Spatule",
+          "x0": 0.0,
+          "x1": 0.14,
+          "topo": "plein",
+          "mat": "PAULOWNIA",
+          "rho": 1.0,
+          "cell": 0.0
+        },
+        {
+          "name": "Avant",
+          "x0": 0.14,
+          "x1": 0.38,
+          "topo": "octet",
+          "mat": "PA12_SLS",
+          "rho": 0.3184807831205504,
+          "cell": 0.0
+        },
+        {
+          "name": "Fixation",
+          "x0": 0.38,
+          "x1": 0.66,
+          "topo": "plein",
+          "mat": "PAULOWNIA",
+          "rho": 1.0,
+          "cell": 0.0
+        },
+        {
+          "name": "Arrière",
+          "x0": 0.66,
+          "x1": 0.9,
+          "topo": "gyroid_squelette",
+          "mat": "PA12CF_SLS",
+          "rho": 0.1847421367390683,
+          "cell": 0.0
+        },
+        {
+          "name": "Talon",
+          "x0": 0.9,
+          "x1": 1.0,
+          "topo": "plein",
+          "mat": "PAULOWNIA",
+          "rho": 1.0,
+          "cell": 0.0
+        }
+      ],
+      "load": {
+        "skier_mass": 80.0,
+        "n_dyn": 3.0,
+        "boot_len": 0.3,
+        "k_snow": 100000000.0,
+        "n_pont": 1.0,
+        "F_3p": 500.0,
+        "T_tors": 20.0
+      },
+      "machine": "EOS_P396",
+      "rho_fix_min": 0.45,
+      "ref_layup": {
+        "face_mat": "VERRE_EPOXY",
+        "t_face": 0.0008,
+        "t_titanal": 0.0003,
+        "sidewall_mat": "ABS",
+        "w_sidewall": 0.0035,
+        "t_base": 0.0013,
+        "t_edge": 0.002,
+        "w_edge": 0.0022,
+        "t_top": 0.0006
+      },
+      "ref_hc_center": 0.0115,
+      "ref_wood": "PEUPLIER",
+      "sf_req": 1.0
+    },
+    "masse_g": 1705.2275657092032,
+    "ecart_EI": 0.0986426292335704,
+    "sf_min": 1.1121202481434653,
+    "ratio_GJ_min": 0.8520204358260137,
+    "eta1": 0.006240823240215242,
+    "f1": 24.51485924811417
+  },
+  "duree_s": 241.44754815101624
+}

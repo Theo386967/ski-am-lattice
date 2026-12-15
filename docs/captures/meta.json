@@ -1,0 +1,111 @@
+{
+ "accueil": {
+  "image": "accueil.png",
+  "legende": [
+   "La question technique traitée par le projet",
+   "Résultats clés de l'étude complète (masses comparées)",
+   "Démarche : de la base de données au calibrage, en boucle",
+   "Tableau des PA et de leurs domaines",
+   "Tableau des PE et des objectifs"
+  ]
+ },
+ "conception": {
+  "image": "conception.png",
+  "legende": [
+   "Onglets des PA : noyau, empilement, géométrie, chargement, fabrication",
+   "Tableau des zones : topologie, matériau, ρ̄, cellule (modifiable)",
+   "Recalcul après modification",
+   "Charger une conception prête (naïve, série, résultats de l'étude)",
+   "PE comparés au ski bois de série (flèche verte = mieux)",
+   "Vérification des 5 critères (vert = respecté)",
+   "Onglets de résultats détaillés"
+  ]
+ },
+ "conception_onglets": {
+  "conc_rigidites": "conc_rigidites.png",
+  "conc_neige": "conc_neige.png",
+  "conc_modes": "conc_modes.png",
+  "conc_securite": "conc_securite.png"
+ },
+ "comprendre": {
+  "carte": "comprendre_carte.png"
+ },
+ "bases": {
+  "image": "bases.png",
+  "legende": [
+   "Choix du matériau de la carte d'Ashby",
+   "Carte d'Ashby : lattices (courbes) et bois (losanges)",
+   "Les trois tables : matériaux, topologies, machines",
+   "Table modifiable (ajout de lignes possible)",
+   "Appliquer les modifications à la session"
+  ]
+ },
+ "ia": {
+  "image": "ia.png",
+  "legende": [
+   "Générer un nouveau plan d'expériences (hypercube latin)",
+   "Taille du plan, nombre de PA, de PE appris, de points admissibles",
+   "Validation croisée à 5 plis des 4 modèles",
+   "Tableau des R² par PE et par modèle",
+   "Modèle retenu pour l'optimisation",
+   "Graphiques de parité (prédiction / modèle physique)",
+   "Indices de Sobol (sensibilité globale)"
+  ]
+ },
+ "ia_el": {
+  "parite": "ia_parite.png",
+  "sobol": "ia_sobol.png"
+ },
+ "optimisation": {
+  "image": "optimisation.png",
+  "legende": [
+   "Espace de conception : hybride, lattice seul ou bois seul",
+   "Objectifs et contraintes",
+   "Évaluateur : substitut + vérification, ou modèle physique",
+   "Lancer NSGA-II",
+   "Bilan : solutions proposées, admissibles après vérification",
+   "Front de Pareto vérifié (+ prédictions du substitut)",
+   "Charger une solution dans la page Conception",
+   "Apprentissage actif : enrichir le plan",
+   "Décomposition du gain : empilement vs lattice"
+  ]
+ },
+ "opt_el": {
+  "pareto": "opt_pareto.png",
+  "cascade": "opt_cascade.png"
+ },
+ "calibrage": {
+  "image": "calibrage.png",
+  "legende": [
+   "Paramètres de l'éprouvette (topologie, ρ̄, cellule)",
+   "Aperçu 3D du lattice réel",
+   "STL prêt à imprimer",
+   "Importer les essais (ou jeu de démonstration)",
+   "Loi calibrée, bande de prédiction 95 % et loi d'origine",
+   "Mettre à jour la base"
+  ]
+ },
+ "calib_el": {
+  "eprouvette": "calib_eprouvette.png",
+  "loi": "calib_loi.png"
+ },
+ "fabrication": {
+  "image": "fabrication.png",
+  "legende": [
+   "Orientation des tronçons (longueur maxi)",
+   "Tronçons, jonctions, longueur maxi, machines",
+   "Découpage le long du ski (zone de fixation en rouge)",
+   "Détail de chaque tronçon",
+   "Export ZIP des STL"
+  ]
+ },
+ "validation": {
+  "image": "validation.png",
+  "legende": [
+   "Solveur EF comparé aux solutions analytiques",
+   "Plausibilité du ski bois de référence",
+   "Hypothèses et limites",
+   "Sources"
+  ]
+ }
+}

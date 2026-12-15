@@ -1,0 +1,11 @@
+streamlit>=1.40
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+plotly>=5.20
+scikit-learn>=1.4
+SALib>=1.4.8
+scikit-image>=0.22; python_version < "3.15"
+scikit-image>=0.27.0rc1; python_version >= "3.15"
+numpy-stl>=3.1
+matplotlib>=3.8

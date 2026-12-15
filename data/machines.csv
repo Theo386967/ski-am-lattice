@@ -1,0 +1,7 @@
+id,nom,procede,X,Y,Z,paroi_min_mm,pore_min_mm,materiaux,source
+EOS_P396,EOS P 396,SLS,340,340,600,0.8,2.0,PA12_SLS;PA11_SLS;PA12CF_SLS,"Fiche constructeur EOS"
+EOS_P770,EOS P 770,SLS,700,380,580,0.8,2.0,PA12_SLS;PA11_SLS;PA12CF_SLS,"Fiche constructeur EOS"
+FORMIGA_P110,EOS Formiga P 110,SLS,200,250,330,0.8,2.0,PA12_SLS;PA11_SLS;PA12CF_SLS,"Fiche constructeur EOS"
+HP_MJF5200,HP Jet Fusion 5200,MJF,380,284,380,0.6,2.0,PA12_MJF;TPU_MJF,"Fiche constructeur HP"
+PRUSA_XL,Prusa XL,FDM,360,360,360,0.8,1.5,PA12CF_FDM,"Fiche constructeur Prusa"
+BIGREP_ONE,BigRep ONE,FDM,1005,1005,1005,1.6,3.0,PA12CF_FDM,"Fiche constructeur BigRep"
